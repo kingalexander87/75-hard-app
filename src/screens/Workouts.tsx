@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { formatTimeLabel } from '../domain/dates';
-import { applySuggestion, getLog } from '../domain/logs';
-import { currentAttempt } from '../domain/progress';
-import { buildSuggestion, type WorkoutSuggestion } from '../domain/suggest';
-import type { SuggestionSalt, WorkoutEntry } from '../model';
+import { WorkoutEditor } from '../components/WorkoutEditor';
 import { Modal } from '../components/ui';
+import { formatPretty, formatTimeLabel } from '../domain/dates';
+import { applySuggestion, getLog, loggedWorkouts, toggleWorkout } from '../domain/logs';
+import { currentAttempt } from '../domain/progress';
+import { buildSuggestion, exerciseIdeas, type WorkoutSuggestion } from '../domain/suggest';
+import type { SuggestionSalt, WorkoutEntry } from '../model';
 import { useStore } from '../state/store';
 
 function seedFor(date: string, which: 'indoor' | 'outdoor', salt: SuggestionSalt): number {
@@ -15,7 +16,7 @@ function seedFor(date: string, which: 'indoor' | 'outdoor', salt: SuggestionSalt
   return hash;
 }
 
-export function Ideas() {
+export function Workouts() {
   const store = useStore();
   const data = store.data;
   const profile = data?.profile;
@@ -28,17 +29,23 @@ export function Ideas() {
       outdoor: buildSuggestion(profile, 'outdoor', seedFor(store.today, 'outdoor', data.salt)),
     };
   }, [profile, data, store.today]);
+  const ideas = useMemo(() => (profile ? exerciseIdeas(profile) : []), [profile]);
 
   if (!data || !profile || !attempt || !pair) return null;
   const log = getLog(data, attempt.id, store.today);
+  const history = loggedWorkouts(data.logs);
 
-  const save = (slot: 'workout1' | 'workout2', suggestion: WorkoutSuggestion) => {
+  const patch = (slot: 'workout1' | 'workout2', mutate: (entry: WorkoutEntry) => WorkoutEntry) => {
+    void store.updateLog(attempt.id, store.today, (latest) => ({ ...latest, [slot]: mutate(latest[slot]) }));
+  };
+
+  const saveSuggestion = (slot: 'workout1' | 'workout2', suggestion: WorkoutSuggestion) => {
     void store.updateLog(attempt.id, store.today, (latest) => applySuggestion(latest, slot, suggestion));
   };
 
   const ask = (slot: 'workout1' | 'workout2', suggestion: WorkoutSuggestion, entry: WorkoutEntry) => {
     if (entry.done && entry.type) setPending({ slot, suggestion });
-    else save(slot, suggestion);
+    else saveSuggestion(slot, suggestion);
   };
 
   return (
@@ -70,9 +77,87 @@ export function Ideas() {
         Shuffle both
       </button>
 
+      <section className="stack">
+        <h2>Log today</h2>
+        <article className="card stack">
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={log.workout1.done}
+              onChange={() => void store.updateLog(attempt.id, store.today, (latest) => toggleWorkout(latest, 'workout1'))}
+            />
+            <span>Workout 1 done</span>
+          </label>
+          <WorkoutEditor
+            label="Workout 1"
+            entry={log.workout1}
+            outdoorRequired={false}
+            onChange={(mutate) => patch('workout1', mutate)}
+          />
+        </article>
+        <article className="card stack">
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={log.workout2.done}
+              onChange={() => void store.updateLog(attempt.id, store.today, (latest) => toggleWorkout(latest, 'workout2'))}
+            />
+            <span>Workout 2 done</span>
+          </label>
+          <WorkoutEditor
+            label="Workout 2"
+            entry={log.workout2}
+            outdoorRequired
+            onChange={(mutate) => patch('workout2', mutate)}
+          />
+        </article>
+      </section>
+
+      <section className="stack">
+        <h2>Past workouts</h2>
+        {history.length === 0 ? (
+          <p className="hint">Logged workouts show up here, newest first.</p>
+        ) : (
+          <ul className="plain-list">
+            {history.map((item) => (
+              <li key={`${item.attemptId}-${item.date}-${item.slot}`}>
+                <button
+                  type="button"
+                  className="history-row"
+                  onClick={() => store.go({ name: 'day', attemptId: item.attemptId, date: item.date })}
+                >
+                  <strong>
+                    {formatPretty(item.date)} · {item.slot === 'workout2' ? 'Workout 2' : 'Workout 1'}
+                  </strong>
+                  <span className="hint">
+                    {item.entry.type || 'Workout'} · {item.entry.durationMin || 0} min · {item.entry.location}
+                    {item.entry.note ? ` · ${item.entry.note.split('\n')[0]}` : ''}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="stack">
+        <h2>Exercise ideas</h2>
+        <p className="hint">Moves that fit your equipment, skip your injuries, and lean toward what you like.</p>
+        <ul className="plain-list">
+          {ideas.map((exercise) => (
+            <li key={exercise.id} className="idea-row">
+              <strong>{exercise.name}</strong>
+              <span className="hint">{exercise.cue}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {pending ? (
         <Modal title="Replace today’s workout?" onClose={() => setPending(null)}>
-          <p>This fills the {pending.slot === 'workout2' ? 'outdoor workout' : 'first workout'} with {pending.suggestion.title}.</p>
+          <p>
+            This fills the {pending.slot === 'workout2' ? 'outdoor workout' : 'first workout'} with {pending.suggestion.title}.
+          </p>
           <div className="split">
             <button type="button" className="btn btn-ghost" onClick={() => setPending(null)}>
               Cancel
@@ -81,7 +166,7 @@ export function Ideas() {
               type="button"
               className="btn"
               onClick={() => {
-                save(pending.slot, pending.suggestion);
+                saveSuggestion(pending.slot, pending.suggestion);
                 setPending(null);
               }}
             >

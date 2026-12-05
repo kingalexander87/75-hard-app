@@ -3,7 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#efe8dc" />
+    <meta name="theme-color" content="#f3f6fb" />
+    <style>
+      html { background: #f3f6fb; }
+      html[data-theme="dark"] { background: #0c1424; }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme="light"]) { background: #0c1424; }
+      }
+    </style>
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('75h.v1');
+          var data = raw ? JSON.parse(raw) : null;
+          var settings = data && data.settings ? data.settings : {};
+          var theme = settings.theme;
+          var accent = settings.accent;
+          var accents = { orange: 1, blue: 1, purple: 1, red: 1, ocean: 1 };
+          if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.setAttribute('data-accent', accents[accent] ? accent : 'orange');
+          var dark = theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', dark ? '#0c1424' : '#f3f6fb');
+        } catch (e) {}
+      })();
+    </script>
     <meta
       name="description"
       content="A personal offline log for the 75 Hard challenge. Your check-ins stay on this phone."

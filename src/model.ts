@@ -124,8 +124,11 @@ export interface Reminder {
 
 export type ThemeChoice = 'system' | 'light' | 'dark';
 
+export type AccentId = 'orange' | 'blue' | 'purple' | 'red' | 'ocean';
+
 export interface Settings {
   theme: ThemeChoice;
+  accent: AccentId;
   remindersEnabled: boolean;
   reminders: Reminder[];
   onboardingComplete: boolean;

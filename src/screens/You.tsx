@@ -1,7 +1,15 @@
 import { useState } from 'react';
 import { parseBackup, type BackupFile } from '../data/backup';
 import { formatTimeLabel } from '../domain/dates';
-import type { Reminder, ThemeChoice } from '../model';
+import type { AccentId, Reminder, ThemeChoice } from '../model';
+
+const ACCENTS: { id: AccentId; label: string }[] = [
+  { id: 'orange', label: 'Orange' },
+  { id: 'blue', label: 'Blue' },
+  { id: 'purple', label: 'Purple' },
+  { id: 'red', label: 'Red' },
+  { id: 'ocean', label: 'Teal blue' },
+];
 import { useInstall } from '../components/useInstall';
 import { BodyFields, DietFields, EquipmentFields, ExtraFields, IdentityFields, TrainingFields } from '../components/ProfileFields';
 import { Modal } from '../components/ui';
@@ -82,6 +90,22 @@ export function You() {
               onClick={() => void store.saveSettings({ ...settings, theme })}
             >
               {theme === 'system' ? 'System' : theme === 'light' ? 'Light' : 'Dark'}
+            </button>
+          ))}
+        </div>
+        <p className="field-label">Accent</p>
+        <div className="chips" role="radiogroup" aria-label="Accent color">
+          {ACCENTS.map((accent) => (
+            <button
+              key={accent.id}
+              type="button"
+              role="radio"
+              aria-checked={settings.accent === accent.id}
+              className={settings.accent === accent.id ? 'chip on' : 'chip'}
+              onClick={() => void store.saveSettings({ ...settings, accent: accent.id })}
+            >
+              <span className={`swatch accent-${accent.id}`} aria-hidden="true" />
+              {accent.label}
             </button>
           ))}
         </div>

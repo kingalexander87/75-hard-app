@@ -155,16 +155,16 @@ export function IconProgress() {
   );
 }
 
-export function IconIdeas() {
+export function IconWorkouts() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path
-        d="M12 3.5a6 6 0 0 0-3.2 11v1.2h6.4v-1.2A6 6 0 0 0 12 3.5Z"
+        d="M6 8.5v7M4.2 10v4M7.8 10v4M18 8.5v7M16.2 10v4M19.8 10v4M7.8 12h8.4"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.8"
+        strokeLinecap="round"
       />
-      <path d="M9.2 18.2h5.6M10 20.2h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }

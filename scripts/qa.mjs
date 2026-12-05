@@ -88,7 +88,7 @@ try {
   await page.getByText('7 of 7').waitFor();
   await page.getByRole('button', { name: /Garage weights/ }).waitFor();
 
-  await page.getByRole('button', { name: 'Ideas', exact: true }).click();
+  await page.getByRole('button', { name: 'Workouts', exact: true }).click();
   await page.getByRole('heading', { name: 'Two 45-minute workouts' }).waitFor();
   const before = await page.locator('article').first().innerText();
   let changed = false;
