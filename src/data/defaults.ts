@@ -42,6 +42,7 @@ export function defaultReminders(workoutTime = '07:00'): Reminder[] {
 export function defaultSettings(): Settings {
   return {
     theme: 'system',
+    accent: 'orange',
     remindersEnabled: false,
     reminders: defaultReminders(),
     onboardingComplete: false,

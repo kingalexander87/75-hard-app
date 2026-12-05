@@ -38,7 +38,9 @@ If a past day in the current attempt was missed, the app asks you to restart at 
 
 ## Workout ideas
 
-The Ideas tab builds two 45-minute sessions from a built-in exercise list: one indoor, one outdoor. It uses the equipment, fitness level, injuries, likes, dislikes, and goal from the profile, and it skips moves that load an injured area. Shuffle replaces a suggestion. Logging it fills that workout on today.
+The Workouts tab builds two 45-minute sessions from a built-in exercise list: one indoor, one outdoor. It uses the equipment, fitness level, injuries, likes, dislikes, and goal from the profile, and it skips moves that load an injured area. Shuffle replaces a suggestion. Logging it fills that workout on today. The same page is where you edit today’s two workouts and look back at earlier ones. Today’s checklist still shows both slots and links here.
+
+Appearance has Light, Dark, and System, saved on this phone, plus an accent color: orange, blue, purple, red, or teal blue. The default is navy with an amber accent.
 
 ## Reminders
 
@@ -84,7 +86,7 @@ These were run against `npm run build` in Chrome at a phone size (390×844), inc
 - Notes and edits stick after a reload
 - A missed day asks for a restart, keeps history, and Day 1 starts today after confirm
 - Progress shows the day count, streak, 75-day grid, and photo gallery
-- Ideas suggests an indoor and an outdoor 45-minute workout, shuffle changes one, and logging it fills today’s workout
+- Workouts suggests an indoor and an outdoor 45-minute workout, shuffle changes one, and logging it fills today’s workout
 - Profile edits, light and dark theme, export, and import round-trip
 - Reminders can be turned on, with the iPhone limitation written in the app
 - The production build loads as a PWA and opens again while offline

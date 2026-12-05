@@ -660,3 +660,19 @@ export function categoriesIn(suggestion: WorkoutSuggestion): ExerciseCategory[] 
   }
   return categories;
 }
+
+export function exerciseIdeas(profile: Profile): Exercise[] {
+  const pool = [...eligible(profile, 'indoor'), ...eligible(profile, 'outdoor')].filter(
+    (exercise) => exercise.role === 'main' || exercise.role === 'steady',
+  );
+  const seen = new Set<string>();
+  const unique: Exercise[] = [];
+  for (const exercise of pool) {
+    if (seen.has(exercise.id)) continue;
+    seen.add(exercise.id);
+    unique.push(exercise);
+  }
+  const goals = parseGoals(profile.mainGoal);
+  unique.sort((a, b) => scoreExercise(b, profile, goals) - scoreExercise(a, profile, goals));
+  return unique.slice(0, 8);
+}

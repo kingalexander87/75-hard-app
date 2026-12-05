@@ -10,6 +10,27 @@ import {
   type WorkoutLocation,
 } from '../model';
 
+export interface LoggedWorkout {
+  date: string;
+  attemptId: string;
+  slot: 'workout1' | 'workout2';
+  entry: WorkoutEntry;
+}
+
+export function loggedWorkouts(logs: DayLog[]): LoggedWorkout[] {
+  const rows: LoggedWorkout[] = [];
+  for (const log of logs) {
+    for (const slot of ['workout1', 'workout2'] as const) {
+      const entry = log[slot];
+      if (entry.done || entry.type.trim() || entry.durationMin > 0) {
+        rows.push({ date: log.date, attemptId: log.attemptId, slot, entry });
+      }
+    }
+  }
+  rows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slot === 'workout1' ? -1 : 1));
+  return rows;
+}
+
 export function emptyWorkout(location: WorkoutLocation): WorkoutEntry {
   return { done: false, type: '', durationMin: 0, location, note: '' };
 }

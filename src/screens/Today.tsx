@@ -3,8 +3,9 @@ import { firstName, formatLong, greeting } from '../domain/dates';
 import { addPour, getLog, setWaterOz, toggleReading, toggleWorkout, undoPour, withPages } from '../domain/logs';
 import { currentAttempt } from '../domain/progress';
 import { coreDoneCount, ruleResults } from '../domain/rules';
-import { READING_PAGES, WORKOUT_MIN, type Attempt, type CustomItem, type DayLog, type WorkoutEntry } from '../model';
+import { READING_PAGES, type Attempt, type CustomItem, type DayLog, type WorkoutEntry } from '../model';
 import { WaterTracker } from '../components/WaterTracker';
+import { WorkoutEditor } from '../components/WorkoutEditor';
 import { CheckIcon, CommitText, Field, Modal } from '../components/ui';
 import { useStore } from '../state/store';
 import { uid } from '../lib/id';
@@ -116,8 +117,8 @@ function DayView({ attempt, date }: { attempt: Attempt; date: string }) {
           onChange={(mutate) => patch((latest) => ({ ...latest, workout1: mutate(latest.workout1) }))}
         />
         {isToday ? (
-          <button type="button" className="btn btn-ghost" onClick={() => store.go({ name: 'ideas' })}>
-            See today’s suggestion
+          <button type="button" className="btn btn-ghost" onClick={() => store.go({ name: 'workouts' })}>
+            Open Workouts
           </button>
         ) : null}
       </TaskCard>
@@ -136,6 +137,11 @@ function DayView({ attempt, date }: { attempt: Attempt; date: string }) {
           outdoorRequired
           onChange={(mutate) => patch((latest) => ({ ...latest, workout2: mutate(latest.workout2) }))}
         />
+        {isToday ? (
+          <button type="button" className="btn btn-ghost" onClick={() => store.go({ name: 'workouts' })}>
+            Open Workouts
+          </button>
+        ) : null}
       </TaskCard>
 
       <TaskCard
@@ -321,73 +327,6 @@ function TaskCard({
       </div>
       {open ? <div className="editor">{children}</div> : null}
     </section>
-  );
-}
-
-function WorkoutEditor({
-  label,
-  entry,
-  outdoorRequired,
-  onChange,
-}: {
-  label: string;
-  entry: WorkoutEntry;
-  outdoorRequired: boolean;
-  onChange: (mutate: (entry: WorkoutEntry) => WorkoutEntry) => void;
-}) {
-  return (
-    <div className="stack">
-      <Field label={`${label} type`}>
-        <CommitText
-          value={entry.type}
-          onChange={(type) => onChange((current) => ({ ...current, type }))}
-          placeholder="Walk, weights, ride…"
-        />
-      </Field>
-      <Field
-        label={`${label} minutes`}
-        hint={entry.done && entry.durationMin < WORKOUT_MIN ? '75 Hard counts a workout at 45 minutes.' : undefined}
-      >
-        <input
-          aria-label={`${label} minutes`}
-          type="number"
-          min={0}
-          max={300}
-          inputMode="numeric"
-          value={entry.durationMin || ''}
-          onChange={(event) =>
-            onChange((current) => ({
-              ...current,
-              durationMin: event.target.value === '' ? 0 : Number(event.target.value),
-            }))
-          }
-        />
-      </Field>
-      <div className="segment" role="group" aria-label={`${label} location`}>
-        <button
-          type="button"
-          className={entry.location === 'indoor' ? 'on' : ''}
-          aria-pressed={entry.location === 'indoor'}
-          onClick={() => onChange((current) => ({ ...current, location: 'indoor' }))}
-        >
-          Indoor
-        </button>
-        <button
-          type="button"
-          className={entry.location === 'outdoor' ? 'on' : ''}
-          aria-pressed={entry.location === 'outdoor'}
-          onClick={() => onChange((current) => ({ ...current, location: 'outdoor' }))}
-        >
-          Outdoor
-        </button>
-      </div>
-      {outdoorRequired && entry.location !== 'outdoor' ? (
-        <p className="hint">Workout 2 has to be outside for the day to count.</p>
-      ) : null}
-      <Field label={`${label} note`}>
-        <CommitText multiline value={entry.note} onChange={(note) => onChange((current) => ({ ...current, note }))} />
-      </Field>
-    </div>
   );
 }
 

@@ -14,11 +14,12 @@ import { getLog } from '../domain/logs';
 import { compressImage } from '../photos/compress';
 import { uid } from '../lib/id';
 import type { DayLog, Persisted, Profile, Settings } from '../model';
+import { applyAppearance } from '../theme';
 
 export type Route =
   | { name: 'today' }
   | { name: 'progress' }
-  | { name: 'ideas' }
+  | { name: 'workouts' }
   | { name: 'you' }
   | { name: 'day'; attemptId: string; date: string };
 
@@ -32,7 +33,7 @@ export interface PhotoMeta {
 function parseHash(hash: string): Route {
   const parts = hash.replace(/^#/, '').split('/').filter(Boolean);
   if (parts[0] === 'progress') return { name: 'progress' };
-  if (parts[0] === 'ideas') return { name: 'ideas' };
+  if (parts[0] === 'workouts' || parts[0] === 'ideas') return { name: 'workouts' };
   if (parts[0] === 'you') return { name: 'you' };
   if (parts[0] === 'day' && parts[1] && parts[2] && /^\d{4}-\d{2}-\d{2}$/.test(parts[2])) {
     return { name: 'day', attemptId: parts[1], date: parts[2] };
@@ -42,7 +43,7 @@ function parseHash(hash: string): Route {
 
 function hashFor(route: Route): string {
   if (route.name === 'progress') return '#/progress';
-  if (route.name === 'ideas') return '#/ideas';
+  if (route.name === 'workouts') return '#/workouts';
   if (route.name === 'you') return '#/you';
   if (route.name === 'day') return `#/day/${route.attemptId}/${route.date}`;
   return '#/today';
@@ -194,14 +195,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [toast]);
 
   useEffect(() => {
-    const theme = data?.settings.theme ?? 'system';
-    const root = document.documentElement;
-    if (theme === 'system') delete root.dataset.theme;
-    else root.dataset.theme = theme;
-    const dark =
-      theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#12110f' : '#efe8dc');
-  }, [data?.settings.theme]);
+    if (!data) return;
+    const theme = data.settings.theme;
+    const accent = data.settings.accent;
+    applyAppearance(theme, accent);
+    if (theme !== 'system') return;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => applyAppearance('system', accent);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, [data?.settings.theme, data?.settings.accent]);
 
   const api = useMemo<StoreValue>(() => {
     const go = (next: Route) => {

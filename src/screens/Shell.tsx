@@ -2,17 +2,18 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { addDays, firstName, missedLabel } from '../domain/dates';
 import { getLog } from '../domain/logs';
 import { currentAttempt, displayDay, logsForAttempt, missedDates } from '../domain/progress';
-import { IconIdeas, IconProgress, IconToday, IconYou, Modal } from '../components/ui';
+import { IconProgress, IconToday, IconWorkouts, IconYou, Modal } from '../components/ui';
 import { useReminders } from '../notifications/useReminders';
 import type { Settings } from '../model';
 import { useStore, type Route } from '../state/store';
-import { Ideas } from './Ideas';
 import { ProgressScreen } from './ProgressScreen';
 import { Today } from './Today';
+import { Workouts } from './Workouts';
 import { You } from './You';
 
 const EMPTY_SETTINGS: Settings = {
   theme: 'system',
+  accent: 'orange',
   remindersEnabled: false,
   reminders: [],
   onboardingComplete: false,
@@ -95,15 +96,15 @@ export function Shell() {
       ) : null}
       <main className="main" ref={mainRef}>
         {store.route.name === 'progress' ? <ProgressScreen /> : null}
-        {store.route.name === 'ideas' ? <Ideas /> : null}
+        {store.route.name === 'workouts' ? <Workouts /> : null}
         {store.route.name === 'you' ? <You /> : null}
         {store.route.name === 'today' ? <Today attemptId={attempt.id} date={store.today} /> : null}
         {store.route.name === 'day' ? <Today attemptId={store.route.attemptId} date={store.route.date} /> : null}
       </main>
       <nav className="nav" aria-label="Primary">
         <NavButton name="today" tab={tab} label="Today" icon={<IconToday />} />
+        <NavButton name="workouts" tab={tab} label="Workouts" icon={<IconWorkouts />} />
         <NavButton name="progress" tab={tab} label="Progress" icon={<IconProgress />} />
-        <NavButton name="ideas" tab={tab} label="Ideas" icon={<IconIdeas />} />
         <NavButton name="you" tab={tab} label="You" icon={<IconYou />} />
       </nav>
       {missed.length > 0 && !store.restartPaused ? (

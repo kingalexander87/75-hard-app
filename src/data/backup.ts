@@ -175,6 +175,14 @@ function settings(value: unknown): Settings {
   const base = defaultSettings();
   if (!isRecord(value)) return base;
   const theme = value.theme === 'light' || value.theme === 'dark' || value.theme === 'system' ? value.theme : base.theme;
+  const accent =
+    value.accent === 'orange' ||
+    value.accent === 'blue' ||
+    value.accent === 'purple' ||
+    value.accent === 'red' ||
+    value.accent === 'ocean'
+      ? value.accent
+      : base.accent;
   const reminders = Array.isArray(value.reminders)
     ? value.reminders.flatMap((item) => {
         if (!isRecord(item) || typeof item.id !== 'string') return [];
@@ -191,6 +199,7 @@ function settings(value: unknown): Settings {
     : base.reminders;
   return {
     theme,
+    accent,
     remindersEnabled: bool(value.remindersEnabled),
     reminders: reminders.length ? reminders : base.reminders,
     onboardingComplete: bool(value.onboardingComplete),
